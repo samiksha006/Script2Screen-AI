@@ -73,6 +73,8 @@ def test_nested_catalog_choice_keeps_renderer_containment(tmp_path):
         nested.symlink_to(outside)
     except OSError:
         pytest.skip("This host does not allow fixture symlinks")
+    if not nested.is_symlink():
+        pytest.skip("This host does not expose fixture symlinks to the filesystem")
     options = _catalog(font_dir)
     assert len(options) == 1
     with pytest.raises(ValueError):

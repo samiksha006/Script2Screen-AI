@@ -425,7 +425,6 @@ def _component_logs(
     else:
         clip_status = "passed"
         clip_detail = f"similarity {semantic:.3f}, threshold {limits['semantic']:.2f}."
-    frozen = bool(motion.get("frozen"))
     jump = float(motion.get("max_jump") or 0) > limits["discontinuity"]
     if frozen_reject:
         flow_status, ssim_status = "failed", "failed"

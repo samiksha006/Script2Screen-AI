@@ -10,6 +10,8 @@ from streamlit.testing.v1 import AppTest
 from app.config import config
 from app.services import kimi_code_oauth as oauth
 
+APP_TEST_TIMEOUT = 10
+
 
 @pytest.fixture
 def isolated_credentials():
@@ -30,7 +32,7 @@ def _click_link(app, key):
     link = next(item for item in app.get("link_button") if item.proto.id.endswith(key))
     states = app._tree.get_widget_states()
     states.widgets.add(id=link.proto.id, trigger_value=True)
-    return app._run(states)
+    return app._run(states, timeout=APP_TEST_TIMEOUT)
 
 
 @pytest.mark.parametrize("replace", [False, True])
@@ -127,12 +129,13 @@ def test_device_authorization_does_not_restore_or_replace_newer_login(
             "from webui.kimi_login import render_kimi_login\n"
             'render_kimi_login("global", lambda key: key)\n'
         )
-        app.run()
+        # Cold Streamlit startup can exceed the 3s default on Windows; retain a hard timeout.
+        app.run(timeout=APP_TEST_TIMEOUT)
         _click_link(app, "kimi_code_reauth_button")
         flow = dict(app.session_state[kimi_login.FLOW_KEY])
         flow["next_poll_at"] = 0
         app.session_state[kimi_login.FLOW_KEY] = flow
-        app.run()
+        app.run(timeout=APP_TEST_TIMEOUT)
         assert not app.exception
         assert isolated_credentials["kimi_code_access_token"] == (
             "review-new-login" if replace else ""
